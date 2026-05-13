@@ -1,30 +1,60 @@
 <div class="container" style="padding-top: 2rem; max-width: 640px;">
   <div class="card card-pad">
     <h2>Modificar datos personales</h2>
-    <p class="help">Podés actualizar tu nombre, apellido y teléfono.</p>
+    <p class="help">Actualizá tu nombre, apellido, género, fecha de nacimiento y teléfono.</p>
 
     <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="field">
-        <div class="label">Nombre</div>
-        <input
-          class="control"
-          formControlName="nombre"
-          [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid ? 'true' : 'false'"
-        />
-        <div class="error-text" *ngIf="form.controls.nombre.touched && form.controls.nombre.hasError('required')">
-          El nombre es obligatorio.
+      <div class="form-row form-row-2">
+        <div class="field">
+          <div class="label">Nombre</div>
+          <input
+            class="control"
+            formControlName="nombre"
+            [attr.aria-invalid]="form.controls.nombre.touched && form.controls.nombre.invalid ? 'true' : 'false'"
+          />
+          <div class="error-text" *ngIf="form.controls.nombre.touched && form.controls.nombre.hasError('required')">
+            El nombre es obligatorio.
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">Apellido</div>
+          <input
+            class="control"
+            formControlName="apellido"
+            [attr.aria-invalid]="form.controls.apellido.touched && form.controls.apellido.invalid ? 'true' : 'false'"
+          />
+          <div class="error-text" *ngIf="form.controls.apellido.touched && form.controls.apellido.hasError('required')">
+            El apellido es obligatorio.
+          </div>
         </div>
       </div>
 
-      <div class="field">
-        <div class="label">Apellido</div>
-        <input
-          class="control"
-          formControlName="apellido"
-          [attr.aria-invalid]="form.controls.apellido.touched && form.controls.apellido.invalid ? 'true' : 'false'"
-        />
-        <div class="error-text" *ngIf="form.controls.apellido.touched && form.controls.apellido.hasError('required')">
-          El apellido es obligatorio.
+      <div class="form-row form-row-2">
+        <div class="field">
+          <div class="label">Género</div>
+          <select class="control" formControlName="genero">
+            <option value="femenino">Femenino</option>
+            <option value="masculino">Masculino</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label">Fecha de nacimiento</div>
+          <input
+            class="control"
+            type="date"
+            formControlName="fechaNacimiento"
+            [max]="maxFechaNacimiento"
+            [attr.aria-invalid]="form.controls.fechaNacimiento.touched && form.controls.fechaNacimiento.invalid ? 'true' : 'false'"
+          />
+          <div class="error-text" *ngIf="form.controls.fechaNacimiento.touched && form.controls.fechaNacimiento.hasError('required')">
+            La fecha de nacimiento es obligatoria.
+          </div>
+          <div class="error-text" *ngIf="form.controls.fechaNacimiento.touched && form.controls.fechaNacimiento.hasError('menorDeEdad')">
+            El usuario debe ser mayor de 14 años
+          </div>
         </div>
       </div>
 
@@ -38,7 +68,7 @@
       </div>
 
       <div class="error-text" *ngIf="submitError">{{ submitError }}</div>
-      <div class="help" *ngIf="successMessage" style="font-weight: 900; color: var(--brand-blue);">
+      <div class="help success-banner" *ngIf="successMessage">
         {{ successMessage }}
       </div>
 
