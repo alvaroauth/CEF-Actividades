@@ -1,14 +1,32 @@
-/* Mobile-first. La base visual (.card, .btn, .form-actions, .error-text)
-   se hereda del sistema global definido en src/styles.css. */
+:host { display: block; }
 
-:host {
-  display: block;
+.reservas-head { margin-bottom: 1rem; }
+
+/* Filtros */
+.filtros-form { margin-bottom: 1.25rem; }
+
+.filtros-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
 }
 
-.reservas-head {
-  margin-bottom: 1rem;
+@media (max-width: 560px) {
+  .filtros-row { grid-template-columns: 1fr; }
 }
 
+.btn-limpiar {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Grid */
 .reservas-grid {
   list-style: none;
   margin: 0;
@@ -19,9 +37,7 @@
 }
 
 @media (min-width: 780px) {
-  .reservas-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .reservas-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 .reserva-card {
@@ -39,32 +55,58 @@
 
 .reserva-actividad {
   margin: 0;
-  font-size: 1.15rem;
-  line-height: 1.2;
+  font-size: 1.1rem;
 }
 
-.reserva-badge {
+/* Badges */
+.estado-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.6rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.estado-badge.badge-cancelada {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--brand-red);
+}
+
+.estado-badge.badge-completada {
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--muted);
+}
+
+.estado-badge.badge-espera {
+  background: rgba(234, 179, 8, 0.15);
+  color: #a16207;
+}
+
+.modalidad-badge {
+  font-size: 0.82rem;
+  font-weight: 700;
   background: rgba(30, 64, 175, 0.1);
   color: var(--brand-blue-700);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
 }
 
-.reserva-badge.badge-individual {
+.modalidad-badge.badge-individual {
   background: rgba(220, 38, 38, 0.1);
-  color: var(--brand-red-700);
+  color: var(--brand-red);
 }
 
+/* Info rows */
 .reserva-info {
   margin: 0;
   display: grid;
   gap: 0.4rem;
+  flex: 1;
 }
 
 .reserva-info-row {
@@ -86,6 +128,7 @@
   color: var(--muted);
   font-size: 0.9rem;
   margin: 0;
+  flex-shrink: 0;
 }
 
 .reserva-info-row dd {
@@ -94,44 +137,70 @@
   text-align: right;
 }
 
-.empty-state {
-  text-align: center;
-}
+.empty-state { text-align: center; }
 
-.empty-state h3 {
-  margin-bottom: 0.4rem;
-}
-
-/* Modal nativo <dialog> que reemplaza al alert() del navegador. */
-.detalle-dialog {
-  border: none;
-  padding: 0;
-  background: transparent;
-  max-width: min(540px, calc(100% - 2rem));
-  width: 100%;
-  border-radius: var(--radius-md);
-}
-
-.detalle-dialog::backdrop {
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
 }
 
-.detalle-card {
+.modal-card {
+  width: 100%;
+  max-width: 480px;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  margin: 0;
+  gap: 1rem;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
-.detalle-head {
+.modal-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-.detalle-head h3 {
-  margin: 0;
-  font-size: 1.2rem;
+.modal-head h3 { margin: 0; font-size: 1.2rem; }
+.modal-titulo { margin: 0; font-size: 1.2rem; }
+
+.aviso-cancelacion {
+  padding: 0.75rem 1rem;
+  background: rgba(220, 38, 38, 0.07);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--brand-red);
 }
+
+.aviso-cancelacion p { margin: 0; font-size: 0.95rem; }
+
+/* Resultado */
+.resultado-ok {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resultado-icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(22, 163, 74, 0.15);
+  color: #15803d;
+  font-size: 1.5rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.resultado-ok h3 { margin: 0; }
