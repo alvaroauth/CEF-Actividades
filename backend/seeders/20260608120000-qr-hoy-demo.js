@@ -1,35 +1,43 @@
 "use strict";
 
-const NOMBRE_CLASE_DEMO = "Demo QR Acceso";
-const CLIENTES_DEMO = ["cliente1@test.com", "enzobat07@gmail.com"];
+const NOMBRE_CLASE_DEMO = "Demo Reservar y QR Hoy";
+/** Inicio ~15 min desde ahora → ventana QR (30 min antes) ya está abierta. */
+const MINUTOS_HASTA_INICIO = 15;
+const DURACION_CLASE_MIN = 60;
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
 const horaMasMinutos = (date, minutos) => {
   const total = date.getHours() * 60 + date.getMinutes() + minutos;
-  const h = Math.floor((total + 1440) % 1440 / 60);
+  const h = Math.floor(((total + 1440) % 1440) / 60);
   const m = (total + 1440) % 60;
   return `${pad2(h)}:${pad2(m)}:00`;
 };
 
-/** Clase + reserva para HOY, con horario ~40 min desde ahora (para probar Generar QR). */
+/** Clase vacía para HOY: reservá como cliente y generá QR en el mismo turno. */
 module.exports = {
   async up(queryInterface) {
     const now = new Date();
     const hoy = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
     const dias = ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"];
     const diaHoy = dias[now.getDay()];
-    const horaInicio = horaMasMinutos(now, 40);
-    const horaFin = horaMasMinutos(now, 100);
+
+    if (diaHoy === "Domingo") {
+      console.warn("[seeder qr-hoy-demo] Hoy es domingo; no se crea la clase demo.");
+      return;
+    }
+
+    const horaInicio = horaMasMinutos(now, MINUTOS_HASTA_INICIO);
+    const horaFin = horaMasMinutos(now, MINUTOS_HASTA_INICIO + DURACION_CLASE_MIN);
 
     const [actividades] = await queryInterface.sequelize.query(
-      `SELECT id FROM actividades WHERE nombre = 'Funcional' LIMIT 1`,
+      `SELECT id FROM actividades WHERE nombre = 'Pilates' LIMIT 1`,
     );
     const [salas] = await queryInterface.sequelize.query(
-      `SELECT id FROM salas WHERE "identificador" = 'A-01' LIMIT 1`,
+      `SELECT id FROM salas WHERE "identificador" = 'A-03' LIMIT 1`,
     );
     const [profesores] = await queryInterface.sequelize.query(
-      `SELECT id FROM profesores ORDER BY id ASC LIMIT 1`,
+      `SELECT id FROM profesores ORDER BY id ASC OFFSET 2 LIMIT 1`,
     );
 
     if (!actividades[0] || !salas[0] || !profesores[0]) {
@@ -54,7 +62,11 @@ module.exports = {
           dia_semana = :dia,
           hora_inicio = :inicio,
           hora_fin = :fin,
+          cupo = 10,
           activa = true,
+          actividad_id = :actividadId,
+          sala_id = :salaId,
+          profesor_id = :profesorId,
           "updatedAt" = :now
          WHERE id = :id`,
         {
@@ -63,6 +75,9 @@ module.exports = {
             dia: diaHoy,
             inicio: horaInicio,
             fin: horaFin,
+            actividadId,
+            salaId,
+            profesorId,
             now,
           },
         },
@@ -90,77 +105,21 @@ module.exports = {
       claseId = nueva[0].id;
     }
 
-    const [precioRow] = await queryInterface.sequelize.query(
-      `SELECT precio FROM actividades WHERE id = :id LIMIT 1`,
-      { replacements: { id: actividadId } },
+    await queryInterface.sequelize.query(
+      `DELETE FROM reservas_clase WHERE clase_id = :claseId AND fecha_exacta = :hoy`,
+      { replacements: { claseId, hoy } },
     );
-    const precio = precioRow[0]?.precio ?? 5000;
-
-    for (const email of CLIENTES_DEMO) {
-      const [cliente] = await queryInterface.sequelize.query(
-        `SELECT "usuario_email" FROM clientes WHERE "usuario_email" = :email LIMIT 1`,
-        { replacements: { email } },
-      );
-      if (cliente.length === 0) continue;
-
-      await queryInterface.sequelize.query(
-        `UPDATE clientes SET
-          "fichaMedica" = COALESCE("fichaMedica", 'data:application/pdf;base64,JVBERi0xLjQK'),
-          "updatedAt" = :now
-         WHERE "usuario_email" = :email`,
-        { replacements: { email, now } },
-      );
-
-      const [reservaExistente] = await queryInterface.sequelize.query(
-        `SELECT id FROM reservas_clase
-         WHERE cliente_email = :email AND clase_id = :claseId AND fecha_exacta = :hoy AND estado = 'ACTIVA'
-         LIMIT 1`,
-        { replacements: { email, claseId, hoy } },
-      );
-      if (reservaExistente.length > 0) continue;
-
-      await queryInterface.bulkInsert("inscripciones_individuales", [
-        {
-          cliente_email: email,
-          actividad_id: actividadId,
-          clase_id: claseId,
-          fecha: hoy,
-          modalidad: "COMPLETO",
-          estado_seña: null,
-          vencimiento_seña: null,
-          monto_total: precio,
-          monto_pagado: precio,
-          createdAt: now,
-          updatedAt: now,
-        },
-      ]);
-
-      const [inscripcion] = await queryInterface.sequelize.query(
-        `SELECT id FROM inscripciones_individuales
-         WHERE cliente_email = :email AND clase_id = :claseId AND fecha = :hoy
-         ORDER BY id DESC LIMIT 1`,
-        { replacements: { email, claseId, hoy } },
-      );
-
-      await queryInterface.bulkInsert("reservas_clase", [
-        {
-          cliente_email: email,
-          clase_id: claseId,
-          fecha_exacta: hoy,
-          asistio: null,
-          estado: "ACTIVA",
-          inscripcion_mensual_id: null,
-          inscripcion_individual_id: inscripcion[0].id,
-          createdAt: now,
-          updatedAt: now,
-        },
-      ]);
-    }
+    await queryInterface.sequelize.query(
+      `DELETE FROM inscripciones_individuales WHERE clase_id = :claseId AND fecha = :hoy`,
+      { replacements: { claseId, hoy } },
+    );
 
     console.info(
-      `[seeder qr-hoy-demo] Clase "${NOMBRE_CLASE_DEMO}" (id ${claseId}) para ${hoy} (${diaHoy}) ${horaInicio.slice(0, 5)}–${horaFin.slice(0, 5)}.`,
+      `[seeder qr-hoy-demo] Clase "${NOMBRE_CLASE_DEMO}" (id ${claseId}) — ${hoy} (${diaHoy}) ${horaInicio.slice(0, 5)}–${horaFin.slice(0, 5)}, cupo libre.`,
     );
-    console.info("[seeder qr-hoy-demo] Reservas creadas para clientes demo. Entrá a Generar QR con ese usuario.");
+    console.info(
+      "[seeder qr-hoy-demo] 1) Entrá a Clases → reservá esta clase. 2) Generar QR (ventana ya abierta).",
+    );
   },
 
   async down(queryInterface) {
@@ -174,15 +133,14 @@ module.exports = {
     if (clase.length === 0) return;
 
     const claseId = clase[0].id;
-    const emailsSql = CLIENTES_DEMO.map((e) => `'${e}'`).join(",");
-
     await queryInterface.sequelize.query(
-      `DELETE FROM reservas_clase WHERE clase_id = :claseId AND fecha_exacta = :hoy AND cliente_email IN (${emailsSql})`,
+      `DELETE FROM reservas_clase WHERE clase_id = :claseId AND fecha_exacta = :hoy`,
       { replacements: { claseId, hoy } },
     );
     await queryInterface.sequelize.query(
-      `DELETE FROM inscripciones_individuales WHERE clase_id = :claseId AND fecha = :hoy AND cliente_email IN (${emailsSql})`,
+      `DELETE FROM inscripciones_individuales WHERE clase_id = :claseId AND fecha = :hoy`,
       { replacements: { claseId, hoy } },
     );
+    await queryInterface.bulkDelete("clases", { nombre: NOMBRE_CLASE_DEMO }, {});
   },
 };
