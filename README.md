@@ -1,6 +1,6 @@
-# Gimnasio Kuda
+# CEF Actividades
 
-Sistema web para la gestión de un gimnasio, hecho para **Ingeniería de Software 2** (Licenciatura en Sistemas, UNLP): clientes, clases y asistencias, pagos con Mercado Pago, acceso con código QR, notificaciones y reportes.
+Sistema web de gestión de actividades, hecho para **Ingeniería de Software 2** (Licenciatura en Sistemas, UNLP): clientes, clases y asistencias, pagos con Mercado Pago, acceso con código QR, notificaciones y reportes.
 
 > Proyecto original de **[EnzoBattista](https://github.com/EnzoBattista)**, desarrollado en dos repositorios: [Kuda-back](https://github.com/EnzoBattista/Kuda-back) y [Kuda-front](https://github.com/EnzoBattista/Kuda-front). Este repositorio los une en uno solo, con el historial completo de ambos. Participé como colaborador.
 
